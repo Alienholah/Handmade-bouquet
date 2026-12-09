@@ -1,0 +1,380 @@
+/* Sample category data */
+const CATEGORIES = [
+    { slug: "fuzzy-wire", name: "Fuzzy Wire Bouquets", image: "cat-fuzzy.jpg" },
+    { slug: "flower-pot", name: "Flower Pots", image: "cat-pot.jpg" },
+    { slug: "single-flower", name: "Single Flowers", image: "cat-single.jpg" },
+    { slug: "fillers", name: "Fillers", image: "cat-fillers.jpg" },
+    { slug: "bouquet-making-items", name: "Bouquet Making Items", image: "cat-craft.jpg" },
+    { slug: "hot-wheels", name: "Hot Wheels Bouquets", image: "cat-hotwheels.jpg" }
+];
+
+/* Sample product data */
+const PRODUCTS = [
+    { _id: "p1", name: "Pink Fuzzy Wire Rose Bouquet", price: 1500, category: "fuzzy-wire", image: "product-1.jpg", badge: "Bestseller" },
+    { _id: "p2", name: "Purple Fuzzy Wire Tulip Bouquet", price: 1200, category: "fuzzy-wire", image: "product-2.jpg", badge: "New" },
+    { _id: "p3", name: "Red Fuzzy Wire Rose Bouquet", price: 1800, category: "fuzzy-wire", image: "product-3.jpg", badge: "Bestseller" },
+    { _id: "p4", name: "Pastel Daisy Flower Pot", price: 1400, category: "flower-pot", image: "product-4.jpg", badge: "" }
+];
+
+/* Sample testimonials */
+const TESTIMONIALS = [
+    { name: "Mrs. Liza", rating: 5, text: "The bouquet looked even prettier in person." },
+    { name: "Mrs. Iris", rating: 5, text: "A thoughtful gift that she will keep forever." },
+    { name: "Mr. Raj", rating: 4, text: "Lovely colours and careful packaging." }
+];
+
+const GALLERY = [
+    "gallery-1.jpg",
+    "gallery-2.jpg",
+    "gallery-3.jpg",
+    "gallery-4.jpg",
+    "gallery-5.jpg",
+    "gallery-6.jpg"
+];
+
+const WHATSAPP_NUMBER = "9779845398609";
+const WHATSAPP_MESSAGE = "Hello! I'd like to know more about your bouquets.";
+
+const $ = (s, c = document) => c.querySelector(s);
+const fmt = n => "Rs. " + n.toLocaleString("en-IN");
+const IMG = "assets/images/";
+
+const FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='#F3DDE2'/><g fill='#C98291' opacity='.6'><circle cx='50' cy='38' r='9'/><circle cx='50' cy='62' r='9'/><circle cx='38' cy='50' r='9'/><circle cx='62' cy='50' r='9'/></g><circle cx='50' cy='50' r='6' fill='#FFF8F0'/></svg>"
+);
+
+const img = (file, alt) =>
+    `<img src="${IMG}${file}" data-file="${file}" alt="${alt}" loading="lazy">`;
+
+let cart = 0;
+const wished = new Set();
+
+function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function bindImages() {
+    document.querySelectorAll("img").forEach(i => {
+        try {
+            const v = localStorage.getItem("hb:" + (i.dataset.file || i.dataset.img));
+            if (v) i.src = v;
+        } catch (e) {}
+
+        i.onerror = () => {
+            i.onerror = null;
+            i.src = FALLBACK;
+        };
+
+        if (i.complete && !i.naturalWidth) i.onerror();
+    });
+}
+
+/* Render categories */
+$("#catGrid").innerHTML = CATEGORIES.map(c =>
+    `<a href="#shop" class="cat">
+        ${img(c.image, c.name)}
+        <span>${c.name}</span>
+        <em>Explore</em>
+    </a>`
+).join("");
+
+$("#footCats").innerHTML = CATEGORIES.map(c =>
+    `<a href="#categories">${c.name}</a>`
+).join("");
+
+/* Render testimonials */
+$("#testGrid").innerHTML = TESTIMONIALS.map(t =>
+    `<figure class="card">
+        <div class="stars" aria-label="${t.rating} out of 5">
+            ${"★".repeat(t.rating)}${"☆".repeat(5 - t.rating)}
+        </div>
+        <blockquote>${t.text}</blockquote>
+        <figcaption>${t.name}<span>Valued Customer</span></figcaption>
+    </figure>`
+).join("");
+
+/* Render gallery */
+$("#instaGrid").innerHTML = GALLERY.map((g, i) =>
+    `<a href="https://instagram.com/" data-placeholder="Instagram">
+        ${img(g, "Handmade bouquet photo " + (i + 1))}
+    </a>`
+).join("");
+
+/* Render products */
+function renderProducts(list) {
+    $("#prodGrid").innerHTML = list.map(p =>
+        `<article class="prod" data-id="${p._id}">
+            <div class="pimg">
+                ${img(p.image, p.name)}
+                ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
+                <button class="wish"
+                    aria-pressed="${wished.has(p._id)}"
+                    aria-label="Add ${p.name} to wishlist">♥</button>
+            </div>
+            <h3>${p.name}</h3>
+            <p class="price">${fmt(p.price)}</p>
+            <button class="btn full add">Add to Cart</button>
+        </article>`
+    ).join("");
+
+    $("#noResults").hidden = list.length > 0;
+    bindImages();
+}
+
+renderProducts(PRODUCTS);
+
+document.querySelectorAll("[data-img]").forEach(i => {
+    i.src = IMG + i.dataset.img;
+});
+
+bindImages();
+
+/* Cart and wishlist */
+$("#prodGrid").addEventListener("click", e => {
+    const card = e.target.closest(".prod");
+    if (!card) return;
+
+    const p = PRODUCTS.find(x => x._id === card.dataset.id);
+
+    if (e.target.closest(".add")) {
+        $("#cartCount").textContent = ++cart;
+        toast(p.name + " added to bag");
+    }
+
+    const w = e.target.closest(".wish");
+
+    if (w) {
+        const on = !wished.has(p._id);
+        on ? wished.add(p._id) : wished.delete(p._id);
+
+        w.setAttribute("aria-pressed", on);
+        toast(on ? "Saved to wishlist" : "Removed from wishlist");
+    }
+});
+
+$("#bagBtn").onclick = () => {
+    toast(cart ? `${cart} item(s) in bag. Checkout is not built yet.` : "Your bag is empty");
+};
+
+/* Search */
+$("#searchBtn").onclick = () => {
+    const f = $("#searchBar");
+    f.classList.toggle("open");
+
+    if (f.classList.contains("open")) {
+        $("#searchInput").focus();
+    }
+};
+
+$("#searchBar").addEventListener("submit", e => {
+    e.preventDefault();
+
+    const q = $("#searchInput").value.trim().toLowerCase();
+
+    renderProducts(
+        PRODUCTS.filter(p => p.name.toLowerCase().includes(q))
+    );
+
+    $("#shop").scrollIntoView({ behavior: "smooth" });
+});
+
+/* Mobile menu */
+const menu = $("#menu");
+const burger = $("#burger");
+
+burger.onclick = () => {
+    burger.setAttribute("aria-expanded", menu.classList.toggle("open"));
+};
+
+menu.addEventListener("click", e => {
+    if (e.target.tagName === "A") {
+        menu.classList.remove("open");
+        burger.setAttribute("aria-expanded", false);
+    }
+});
+
+addEventListener("scroll", () => {
+    $("#nav").classList.toggle("stuck", scrollY > 10);
+}, { passive: true });
+
+/* Newsletter */
+$("#newsForm").addEventListener("submit", e => {
+    e.preventDefault();
+
+    const v = $("#newsEmail").value.trim();
+    const m = $("#newsMsg");
+
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+    m.textContent = ok
+        ? "Thank you! (Demo: nothing was saved.)"
+        : "Please enter a valid email address.";
+
+    m.className = "note " + (ok ? "ok" : "err");
+
+    if (ok) e.target.reset();
+});
+
+/* WhatsApp */
+$("#waFloat").href = $("#waFooter").href =
+    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
+
+$("#customBtn").addEventListener("click", () => {
+    toast("Tip: message us on WhatsApp with your colour ideas");
+});
+
+/* Placeholder links */
+document.querySelectorAll("[data-placeholder]").forEach(a => {
+    a.addEventListener("click", e => {
+        e.preventDefault();
+        toast(a.dataset.placeholder + " link is a placeholder");
+    });
+});
+
+$("#year").textContent = new Date().getFullYear();
+
+/* Hero slider */
+(() => {
+    const s = $("#slider");
+    const slides = [...s.querySelectorAll(":scope > img")];
+    const dots = $("#dots");
+
+    let i = 0;
+    let timer;
+
+    slides.forEach((_, n) => {
+        const b = document.createElement("button");
+        b.setAttribute("aria-label", "Photo " + (n + 1));
+        b.onclick = () => {
+            go(n);
+            play();
+        };
+        dots.append(b);
+    });
+
+    function go(n) {
+        i = (n + slides.length) % slides.length;
+
+        slides.forEach((x, k) =>
+            x.classList.toggle("on", k === i)
+        );
+
+        [...dots.children].forEach((d, k) =>
+            d.setAttribute("aria-current", k === i)
+        );
+    }
+
+    function play() {
+        clearInterval(timer);
+
+        if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
+            timer = setInterval(() => go(i + 1), 5000);
+        }
+    }
+
+    s.querySelector(".prev").onclick = () => {
+        go(i - 1);
+        play();
+    };
+
+    s.querySelector(".next").onclick = () => {
+        go(i + 1);
+        play();
+    };
+
+    s.onmouseenter = () => clearInterval(timer);
+    s.onmouseleave = play;
+
+    go(0);
+    play();
+})();
+
+/* Change photos */
+(() => {
+    const picker = document.createElement("input");
+    picker.type = "file";
+    picker.accept = "image/*";
+
+    const toggle = $("#editToggle");
+    const reset = $("#editReset");
+
+    let target = null;
+
+    toggle.onclick = () => {
+        const on = document.body.classList.toggle("editing");
+
+        toggle.textContent = on ? "Done" : "Change photos";
+        reset.hidden = !on;
+
+        if (on) toast("Click any photo to replace it");
+    };
+
+    document.addEventListener("click", e => {
+        if (
+            !document.body.classList.contains("editing") ||
+            e.target.closest("#editBar,.sl,.dots,.wish,.add,#nav")
+        ) return;
+
+        const box = e.target.closest(".cat,.pimg,.insta a,.slider,.custom-img");
+        if (!box) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        target = box.querySelector("img.on") || box.querySelector("img");
+
+        picker.value = "";
+        picker.click();
+    }, true);
+
+    picker.onchange = () => {
+        const f = picker.files[0];
+
+        if (!f || !target) return;
+
+        const url = URL.createObjectURL(f);
+        const im = new Image();
+
+        im.onload = () => {
+            const s = Math.min(1, 1000 / Math.max(im.width, im.height));
+            const c = document.createElement("canvas");
+
+            c.width = im.width * s;
+            c.height = im.height * s;
+
+            c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+
+            const data = c.toDataURL("image/jpeg", .82);
+
+            target.src = data;
+            URL.revokeObjectURL(url);
+
+            try {
+                localStorage.setItem(
+                    "hb:" + (target.dataset.file || target.dataset.img),
+                    data
+                );
+                toast("Photo changed and saved");
+            } catch (e) {
+                toast("Photo changed (too large to save)");
+            }
+        };
+
+        im.onerror = () => toast("Could not read that file");
+        im.src = url;
+    };
+
+    reset.onclick = () => {
+        try {
+            Object.keys(localStorage)
+                .filter(k => k.startsWith("hb:"))
+                .forEach(k => localStorage.removeItem(k));
+        } catch (e) {}
+
+        location.reload();
+    };
+})();

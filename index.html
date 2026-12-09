@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Handmade Bouquet | Made with Love, Wrapped with Care</title>
+    <meta name="description" content="Handmade fuzzy wire bouquets and flower pots. Custom orders available.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<!-- Announcement Bar -->
+<div class="top" id="top">
+    <div class="announce">
+        <a href="tel:+9779845398609">+977 9845398609</a>
+        <span>Handcrafted with Love | Custom Orders Available</span>
+        <a href="mailto:handmadebouquet@gmail.com">handmadebouquet@gmail.com</a>
+    </div>
+
+    <!-- Navigation -->
+    <header class="nav" id="nav">
+        <div class="wrap nav-in">
+
+            <a href="#home" class="logo">✿ Handmade Bouquet</a>
+
+            <nav id="menu" aria-label="Main">
+                <a href="#home">Home</a>
+                <a href="#shop">Shop</a>
+                <a href="#categories">Categories</a>
+                <a href="#about">About Us</a>
+                <a href="#contact">Contact</a>
+            </nav>
+
+            <div class="icons">
+                <button id="searchBtn" aria-label="Search">⌕</button>
+
+                <button id="bagBtn" aria-label="Shopping bag">
+                    👜<span id="cartCount" class="count">0</span>
+                </button>
+
+                <button id="burger" aria-label="Menu" aria-expanded="false">☰</button>
+            </div>
+
+            <form id="searchBar" class="searchbar" role="search">
+                <input id="searchInput" type="search" placeholder="Search bouquets…" aria-label="Search bouquets">
+                <button class="btn sm">Search</button>
+            </form>
+
+        </div>
+    </header>
+</div>
+
+
+<!-- Main Homepage -->
+<main id="home">
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="wrap hero-in">
+
+            <div>
+                <p class="label">HANDCRAFTED WITH LOVE</p>
+
+                <h1>
+                    Flowers That Last,
+                    <em>Memories That Stay.</em>
+                </h1>
+
+                <p class="lead">
+                    Discover beautiful handmade bouquets, thoughtfully created
+                    to make every special moment unforgettable.
+                </p>
+
+                <div class="btns">
+                    <a class="btn" href="#shop">Shop Collection</a>
+                    <a class="btn ghost" href="#custom">Customise Your Bouquet</a>
+                </div>
+            </div>
+
+            <div class="hero-img slider" id="slider"
+                 aria-roledescription="carousel"
+                 aria-label="Featured bouquets">
+
+                <img data-img="hero-1.jpg"
+                     alt="Pink fuzzy wire rose bouquet with cream wrapping"
+                     class="on">
+
+                <img data-img="hero-2.jpg"
+                     alt="Handmade fuzzy wire tulip bouquet"
+                     loading="lazy">
+
+                <img data-img="hero-3.jpg"
+                     alt="Pastel daisy flower pot"
+                     loading="lazy">
+
+                <button class="sl prev" aria-label="Previous photo">‹</button>
+                <button class="sl next" aria-label="Next photo">›</button>
+
+                <div class="dots" id="dots"></div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Categories -->
+    <section class="sec" id="categories">
+        <div class="wrap">
+
+            <div class="head">
+                <h2>Explore Our Collections</h2>
+                <p>Find the perfect handmade flowers for every occasion.</p>
+            </div>
+
+            <div class="grid cats" id="catGrid"></div>
+
+        </div>
+    </section>
+
+
+    <!-- Products -->
+    <section class="sec tint" id="shop">
+        <div class="wrap">
+
+            <div class="head">
+                <h2>Our Bestselling Bouquets</h2>
+                <p>Handcrafted favourites, made to bring happiness.</p>
+            </div>
+
+            <p id="noResults" class="note" hidden>
+                No bouquets match your search.
+            </p>
+
+            <div class="grid prods" id="prodGrid"></div>
+
+        </div>
+    </section>
+
+
+    <!-- About / Benefits -->
+    <section class="sec" id="about">
+        <div class="wrap">
+
+            <div class="head">
+                <h2>A Little More Love in Every Bouquet</h2>
+            </div>
+
+            <div class="grid feats">
+
+                <div>
+                    <span>❀</span>
+                    <h3>Handmade with Love</h3>
+                    <p>Every petal is shaped and wrapped by hand.</p>
+                </div>
+
+                <div>
+                    <span>✿</span>
+                    <h3>Customised Just for You</h3>
+                    <p>Choose your colours, flowers and size.</p>
+                </div>
+
+                <div>
+                    <span>❁</span>
+                    <h3>Beautiful Gift Packaging</h3>
+                    <p>Wrapped with care, ready to gift.</p>
+                </div>
+
+                <div>
+                    <span>✾</span>
+                    <h3>Made for Special Moments</h3>
+                    <p>Birthdays, weddings, anniversaries and thank-yous.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Custom Bouquet -->
+    <section class="custom" id="custom">
+        <div class="wrap custom-in">
+
+            <div class="custom-img">
+                <img data-img="custom.jpg"
+                     alt="Custom handmade bouquet"
+                     loading="lazy"
+                     width="560"
+                     height="460">
+            </div>
+
+            <div>
+                <h2>Dream It. We'll Create It.</h2>
+
+                <p class="lead">
+                    Have a special colour combination or bouquet design in mind?
+                    Let us create something uniquely yours.
+                </p>
+
+                <a class="btn" id="customBtn" href="#contact">
+                    Create Your Custom Bouquet
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Testimonials -->
+    <section class="sec">
+        <div class="wrap">
+
+            <div class="head">
+                <h2>Love From Our Customers</h2>
+            </div>
+
+            <div class="grid tests" id="testGrid"></div>
+
+        </div>
+    </section>
+
+
+    <!-- Instagram Gallery -->
+    <section class="sec tint">
+        <div class="wrap">
+
+            <div class="head">
+                <h2>Follow Our Floral Journey</h2>
+            </div>
+
+            <div class="grid insta" id="instaGrid"></div>
+
+            <p class="center">
+                <a class="btn ghost"
+                   href="https://instagram.com/"
+                   target="_blank"
+                   rel="noopener"
+                   data-placeholder="Instagram">
+                    Follow on Instagram
+                </a>
+            </p>
+
+        </div>
+    </section>
+
+
+    <!-- Newsletter -->
+    <section class="sec">
+        <div class="wrap news">
+
+            <h2>A Little Bloom in Your Inbox</h2>
+
+            <p>New designs and special offers, delivered gently.</p>
+
+            <form id="newsForm" novalidate>
+                <input id="newsEmail"
+                       type="email"
+                       placeholder="Your email address"
+                       aria-label="Email address">
+
+                <button class="btn">Subscribe</button>
+            </form>
+
+            <p id="newsMsg" class="note" role="status"></p>
+
+            <p class="note">Demo only: no emails are stored.</p>
+
+        </div>
+    </section>
+
+</main>
+
+
+<!-- Footer -->
+<footer id="contact">
+
+    <div class="wrap foot">
+
+        <div>
+            <a href="#home" class="logo">✿ Handmade Bouquet</a>
+            <p>Made with Love, Wrapped with Care.</p>
+
+            <p class="social">
+                <a href="https://instagram.com/" data-placeholder="Instagram">Instagram</a>
+                <a href="https://facebook.com/" data-placeholder="Facebook">Facebook</a>
+            </p>
+        </div>
+
+        <div>
+            <h4>Quick Links</h4>
+            <a href="#home">Home</a>
+            <a href="#shop">Shop</a>
+            <a href="#about">About Us</a>
+            <a href="#custom">Custom Orders</a>
+        </div>
+
+        <div>
+            <h4>Shop Categories</h4>
+            <div id="footCats"></div>
+        </div>
+
+        <div>
+            <h4>Contact</h4>
+            <p>Tarkeshwor-10, Kathmandu, Nepal</p>
+
+            <a href="mailto:handmadebouquet@gmail.com">
+                handmadebouquet@gmail.com
+            </a>
+
+            <a href="tel:+9779845398609">+977 9845398609</a>
+
+            <a class="btn sm"
+               id="waFooter"
+               target="_blank"
+               rel="noopener">
+                Chat on WhatsApp
+            </a>
+        </div>
+
+    </div>
+
+    <p class="copy">
+        © <span id="year"></span> Handmade Bouquet. All rights reserved.
+    </p>
+
+</footer>
+
+
+<!-- Photo Editor -->
+<div id="editBar" class="editbar">
+    <button id="editToggle" class="btn sm">Change photos</button>
+    <button id="editReset" class="btn sm ghost" hidden>Reset all</button>
+</div>
+
+<!-- WhatsApp Button -->
+<a id="waFloat"
+   class="wa"
+   target="_blank"
+   rel="noopener"
+   aria-label="Chat on WhatsApp">
+    WhatsApp
+</a>
+
+<div id="toast" class="toast" role="status"></div>
+
+
+<!-- JavaScript -->
+<script src="js/script.js"></script>
+
+</body>
+</html>
