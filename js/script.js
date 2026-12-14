@@ -46,8 +46,34 @@ const FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent(
 const img = (file, alt) =>
     `<img src="${IMG}${file}" data-file="${file}" alt="${alt}" loading="lazy">`;
 
-let cart = 0;
-const wished = new Set();
+/* Cart (saved in localStorage as [{id, qty}] — prices always come from PRODUCTS) */
+function loadCart() {
+    try {
+        const raw = JSON.parse(localStorage.getItem("hb_cart") || "[]");
+        return (Array.isArray(raw) ? raw : [])
+            .filter(i => PRODUCTS.some(p => p._id === i.id) && i.qty > 0)
+            .map(i => ({ id: i.id, qty: i.qty }));
+    } catch (e) { return []; }
+}
+function saveCart() {
+    try { localStorage.setItem("hb_cart", JSON.stringify(cartItems)); } catch (e) {}
+}
+function cartTotalQty() { return cartItems.reduce((s, i) => s + i.qty, 0); }
+function cartSubtotal() {
+    return cartItems.reduce((s, i) => {
+        const p = PRODUCTS.find(x => x._id === i.id);
+        return s + (p ? p.price * i.qty : 0);
+    }, 0);
+}
+
+let cartItems = loadCart();
+
+/* Wishlist (saved in localStorage as product ids) */
+let wished = new Set();
+try { wished = new Set(JSON.parse(localStorage.getItem("hb_wishlist") || "[]")); } catch (e) {}
+function saveWishlist() {
+    try { localStorage.setItem("hb_wishlist", JSON.stringify([...wished])); } catch (e) {}
+}
 
 function toast(msg) {
     const t = $("#toast");
@@ -133,6 +159,76 @@ document.querySelectorAll("[data-img]").forEach(i => {
 
 bindImages();
 
+/* Cart drawer */
+function renderCart() {
+    $("#cartCount").textContent = cartTotalQty();
+
+    const box = $("#cartItems");
+    const foot = $("#cartFoot");
+
+    if (!cartItems.length) {
+        box.innerHTML = '<p class="cart-empty">Your bag is empty.<br>Add a bouquet to get started.</p>';
+        foot.hidden = true;
+        return;
+    }
+
+    box.innerHTML = cartItems.map(i => {
+        const p = PRODUCTS.find(x => x._id === i.id);
+        return `<div class="cart-item" data-id="${p._id}">
+            <img src="${IMG}${p.image}" data-file="${p.image}" alt="${p.name}">
+            <div class="cart-item-info">
+                <h4>${p.name}</h4>
+                <p>${fmt(p.price)} × ${i.qty} = <strong>${fmt(p.price * i.qty)}</strong></p>
+                <div class="qty-row">
+                    <button data-act="dec" aria-label="Decrease quantity">−</button>
+                    <span>${i.qty}</span>
+                    <button data-act="inc" aria-label="Increase quantity">+</button>
+                </div>
+            </div>
+            <button class="cart-remove" data-act="remove" aria-label="Remove ${p.name}">Remove</button>
+        </div>`;
+    }).join("");
+
+    $("#cartSubtotal").textContent = fmt(cartSubtotal());
+    foot.hidden = false;
+    bindImages();
+}
+
+function openCart() {
+    $("#cartDrawer").classList.add("open");
+    $("#cartDrawer").setAttribute("aria-hidden", "false");
+    const b = $("#cartBackdrop");
+    b.hidden = false;
+    document.body.style.overflow = "hidden";
+}
+function closeCart() {
+    $("#cartDrawer").classList.remove("open");
+    $("#cartDrawer").setAttribute("aria-hidden", "true");
+    $("#cartBackdrop").hidden = true;
+    document.body.style.overflow = "";
+}
+
+$("#cartItems").addEventListener("click", e => {
+    const btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    const id = e.target.closest(".cart-item").dataset.id;
+    const item = cartItems.find(i => i.id === id);
+    if (!item) return;
+
+    if (btn.dataset.act === "inc") item.qty++;
+    if (btn.dataset.act === "dec") item.qty--;
+    if (btn.dataset.act === "remove" || item.qty <= 0) {
+        cartItems = cartItems.filter(i => i.id !== id);
+    }
+    saveCart();
+    renderCart();
+});
+
+$("#closeCart").addEventListener("click", closeCart);
+$("#cartBackdrop").addEventListener("click", closeCart);
+$("#continueShopping").addEventListener("click", closeCart);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
+
 /* Cart and wishlist */
 $("#prodGrid").addEventListener("click", e => {
     const card = e.target.closest(".prod");
@@ -141,8 +237,12 @@ $("#prodGrid").addEventListener("click", e => {
     const p = PRODUCTS.find(x => x._id === card.dataset.id);
 
     if (e.target.closest(".add")) {
-        $("#cartCount").textContent = ++cart;
+        const item = cartItems.find(i => i.id === p._id);
+        item ? item.qty++ : cartItems.push({ id: p._id, qty: 1 });
+        saveCart();
+        renderCart();
         toast(p.name + " added to bag");
+        openCart();
     }
 
     const w = e.target.closest(".wish");
@@ -150,6 +250,7 @@ $("#prodGrid").addEventListener("click", e => {
     if (w) {
         const on = !wished.has(p._id);
         on ? wished.add(p._id) : wished.delete(p._id);
+        saveWishlist();
 
         w.setAttribute("aria-pressed", on);
         toast(on ? "Saved to wishlist" : "Removed from wishlist");
@@ -157,8 +258,11 @@ $("#prodGrid").addEventListener("click", e => {
 });
 
 $("#bagBtn").onclick = () => {
-    toast(cart ? `${cart} item(s) in bag. Checkout is not built yet.` : "Your bag is empty");
+    renderCart();
+    cartItems.length ? openCart() : toast("Your bag is empty — add a bouquet from the shop");
 };
+
+renderCart();
 
 /* Search */
 $("#searchBtn").onclick = () => {
@@ -316,7 +420,7 @@ $("#year").textContent = new Date().getFullYear();
     document.addEventListener("click", e => {
         if (
             !document.body.classList.contains("editing") ||
-            e.target.closest("#editBar,.sl,.dots,.wish,.add,#nav")
+            e.target.closest("#editBar,.sl,.dots,.wish,.add,#nav,#cartDrawer,#cartBackdrop")
         ) return;
 
         const box = e.target.closest(".cat,.pimg,.insta a,.slider,.custom-img");

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | Handmade Bouquet</title>
+    <meta name="description" content="Complete your Handmade Bouquet order — delivery details, payment choice, and order summary.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/checkout.css">
+</head>
+<body>
+
+    <header class="co-header">
+        <div class="wrap co-header-in">
+            <a href="index.html" class="logo">✿ Handmade Bouquet</a>
+            <div class="co-header-links">
+                <a href="index.html#shop">&larr; Continue Shopping</a>
+                <a href="tel:+9779845398609">☎ +977 9845398609</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap co-main">
+        <h1 class="co-title">Checkout</h1>
+
+        <!-- Empty cart state -->
+        <section id="emptyCart" class="co-empty" hidden>
+            <p class="co-empty-icon">👜</p>
+            <h2>Your bag is empty</h2>
+            <p>Add a bouquet from the shop, then come back here to check out.</p>
+            <a class="btn" href="index.html#shop">Shop Bouquets</a>
+        </section>
+
+        <!-- Checkout grid -->
+        <div id="checkoutGrid" class="co-grid">
+
+            <form id="checkoutForm" class="co-form" novalidate>
+
+                <section class="co-card">
+                    <h2><span class="co-step">1</span> Contact Details</h2>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="coName">Full Name *</label>
+                            <input type="text" id="coName" name="name" placeholder="Your full name" autocomplete="name">
+                        </div>
+                        <div class="form-group">
+                            <label for="coPhone">Phone Number *</label>
+                            <input type="tel" id="coPhone" name="phone" placeholder="98XXXXXXXX" autocomplete="tel">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="coEmail">Email *</label>
+                        <input type="email" id="coEmail" name="email" placeholder="you@email.com" autocomplete="email">
+                    </div>
+                </section>
+
+                <section class="co-card">
+                    <h2><span class="co-step">2</span> Delivery Details</h2>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="coCity">City / Area *</label>
+                            <select id="coCity" name="city">
+                                <option value="">Select your city</option>
+                                <option value="Kathmandu">Kathmandu</option>
+                                <option value="Lalitpur">Lalitpur</option>
+                                <option value="Bhaktapur">Bhaktapur</option>
+                                <option value="Pokhara">Pokhara</option>
+                                <option value="Pickup">Pickup — Tarkeshwor-10, Kathmandu</option>
+                                <option value="Other">Other (we will confirm on WhatsApp)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="coDate">Delivery Date *</label>
+                            <input type="date" id="coDate" name="date">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="coAddress">Full Address *</label>
+                        <input type="text" id="coAddress" name="address" placeholder="House no., street, ward" autocomplete="street-address">
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="coLandmark">Landmark (optional)</label>
+                            <input type="text" id="coLandmark" name="landmark" placeholder="Near…, e.g. temple, shop">
+                        </div>
+                        <div class="form-group">
+                            <label for="coTime">Preferred Time</label>
+                            <select id="coTime" name="time">
+                                <option value="Morning (9 AM – 12 PM)">Morning (9 AM – 12 PM)</option>
+                                <option value="Afternoon (12 PM – 4 PM)">Afternoon (12 PM – 4 PM)</option>
+                                <option value="Evening (4 PM – 7 PM)">Evening (4 PM – 7 PM)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="coGift">Gift Message (optional)</label>
+                        <textarea id="coGift" name="gift" rows="3" maxlength="200" placeholder="Write a short message for the card…"></textarea>
+                    </div>
+                </section>
+
+                <section class="co-card">
+                    <h2><span class="co-step">3</span> Payment Method</h2>
+                    <div class="pay-options">
+                        <label class="pay-option">
+                            <input type="radio" name="payment" value="Cash on Delivery" checked>
+                            <span><strong>Cash on Delivery</strong><small>Pay cash when your bouquet arrives</small></span>
+                        </label>
+                        <label class="pay-option">
+                            <input type="radio" name="payment" value="eSewa">
+                            <span><strong>eSewa</strong><small>We will send eSewa details on WhatsApp after you order</small></span>
+                        </label>
+                        <label class="pay-option">
+                            <input type="radio" name="payment" value="Khalti">
+                            <span><strong>Khalti</strong><small>We will send Khalti details on WhatsApp after you order</small></span>
+                        </label>
+                        <label class="pay-option">
+                            <input type="radio" name="payment" value="Bank Transfer">
+                            <span><strong>Bank Transfer</strong><small>Bank details will be shared on WhatsApp</small></span>
+                        </label>
+                    </div>
+                    <p class="co-note">No online payment is taken on this website. Your order is confirmed on WhatsApp, then you pay by your chosen method.</p>
+                </section>
+
+                <button type="submit" class="btn btn-place" id="placeOrderBtn">Place Order</button>
+                <p id="checkoutAlert" class="co-alert" role="alert" hidden></p>
+            </form>
+
+            <aside class="co-summary-card">
+                <h2>Order Summary</h2>
+                <div id="summaryItems"></div>
+
+                <form id="promoForm" class="promo-row">
+                    <input type="text" id="promoInput" placeholder="Promo code (try BLOOM10)" aria-label="Promo code">
+                    <button type="submit" class="btn ghost sm">Apply</button>
+                </form>
+                <p id="promoMsg" class="promo-msg" role="status"></p>
+
+                <div class="co-totals">
+                    <div class="co-line"><span>Subtotal</span><span id="sumSubtotal">Rs. 0</span></div>
+                    <div class="co-line" id="discountRow" hidden><span>Discount (BLOOM10)</span><span id="sumDiscount">− Rs. 0</span></div>
+                    <div class="co-line"><span>Delivery</span><span id="sumDelivery">Select a city</span></div>
+                    <div class="co-line co-grand"><span>Total</span><strong id="sumTotal">Rs. 0</strong></div>
+                </div>
+
+                <ul class="co-trust">
+                    <li>❀ Handmade after you order</li>
+                    <li>🚚 Delivery across Kathmandu Valley &amp; Pokhara</li>
+                    <li>💵 Cash on Delivery available</li>
+                </ul>
+            </aside>
+
+        </div>
+
+        <!-- Confirmation -->
+        <section id="orderConfirmed" class="co-confirmed" hidden>
+            <p class="co-confirmed-icon">✿</p>
+            <h2>Order placed — thank you!</h2>
+            <p>Your order number is <strong id="orderIdText"></strong></p>
+            <div id="confirmedDetails" class="co-confirmed-details"></div>
+            <p class="co-note">We opened WhatsApp with your order details. Press <strong>Send</strong> there to confirm your order with us. We will reply to confirm delivery and payment.</p>
+            <div class="co-confirmed-actions">
+                <a id="waConfirmLink" class="btn" href="#" target="_blank" rel="noopener">Send Order on WhatsApp</a>
+                <a class="btn ghost" href="index.html#shop">Continue Shopping</a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="co-footer">
+        <div class="wrap">
+            <p>✿ Handmade Bouquet · Made with Love, Wrapped with Care.</p>
+            <p>© <span id="year"></span> Handmade Bouquet. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/checkout.js"></script>
+</body>
+</html>

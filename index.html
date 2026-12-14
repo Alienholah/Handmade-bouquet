@@ -297,6 +297,7 @@
             <a href="#shop">Shop</a>
             <a href="#about">About Us</a>
             <a href="#custom">Custom Orders</a>
+            <a href="checkout.html">Checkout</a>
         </div>
 
         <div>
@@ -347,6 +348,24 @@
 </a>
 
 <div id="toast" class="toast" role="status"></div>
+
+<!-- Shopping Bag Drawer -->
+<div class="cart-backdrop" id="cartBackdrop" hidden></div>
+<aside class="cart-drawer" id="cartDrawer" aria-label="Shopping bag" aria-hidden="true">
+    <div class="cart-drawer-head">
+        <h3>Your Bag</h3>
+        <button id="closeCart" aria-label="Close bag">&times;</button>
+    </div>
+    <div id="cartItems" class="cart-items">
+        <p class="cart-empty">Your bag is empty.</p>
+    </div>
+    <div class="cart-drawer-foot" id="cartFoot" hidden>
+        <div class="cart-line"><span>Subtotal</span><strong id="cartSubtotal">Rs. 0</strong></div>
+        <p class="cart-note">Delivery charge is calculated at checkout.</p>
+        <a class="btn full" href="checkout.html">Checkout</a>
+        <button class="btn ghost full" id="continueShopping">Continue Shopping</button>
+    </div>
+</aside>
 
 
 <!-- JavaScript -->
