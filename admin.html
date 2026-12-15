@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Handmade Bouquet</title>
+    <meta name="description" content="Admin only — Handmade Bouquet dashboard.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+    <!-- Admin login (shown when not logged in) -->
+    <main id="adminLoginView" class="admin-login-page">
+        <section class="admin-login-card">
+            <a href="index.html" class="admin-login-brand">✿ Handmade Bouquet</a>
+            <h1 class="admin-login-title">Admin Login</h1>
+            <p class="admin-login-sub">This area is for the store admin only.</p>
+            <form id="adminLoginForm" class="auth-form" novalidate>
+                <div class="form-group">
+                    <label for="adminEmail">Admin Email</label>
+                    <input type="email" id="adminEmail" name="email" placeholder="admin@handmadebouquet.com" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="adminPassword">Password</label>
+                    <span class="password-field-wrapper">
+                        <input type="password" id="adminPassword" name="password" placeholder="Enter admin password" autocomplete="current-password" required>
+                        <button type="button" class="password-toggle" id="adminPwToggle" aria-label="Show password">👁</button>
+                    </span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Login to Dashboard</button>
+            </form>
+            <p id="adminLoginMsg" class="admin-msg" role="alert" hidden></p>
+            <p class="admin-login-note">Default (first run only): admin@handmadebouquet.com / admin123 — change it in backend/.env</p>
+        </section>
+    </main>
+
+    <!-- Dashboard (shown after admin login) -->
+    <div id="adminDashboard" hidden>
+        <header class="admin-topbar">
+            <div class="wrap admin-topbar-in">
+                <span class="admin-logo">✿ Handmade Bouquet <em>Admin</em></span>
+                <nav class="admin-top-links">
+                    <a href="index.html">View Website</a>
+                    <span id="adminWho" class="admin-who"></span>
+                    <button id="adminLogoutBtn" class="btn btn-sm">Logout</button>
+                </nav>
+            </div>
+        </header>
+
+        <main class="wrap admin-main">
+            <h1 class="admin-title">Dashboard</h1>
+
+            <section class="stat-grid" id="statGrid">
+                <div class="stat-card"><span class="stat-num" id="statOrders">—</span><span class="stat-label">Total Orders</span></div>
+                <div class="stat-card"><span class="stat-num" id="statRevenue">—</span><span class="stat-label">Revenue</span></div>
+                <div class="stat-card"><span class="stat-num" id="statPending">—</span><span class="stat-label">Pending Orders</span></div>
+                <div class="stat-card"><span class="stat-num" id="statCustomers">—</span><span class="stat-label">Customers</span></div>
+            </section>
+
+            <section class="admin-card">
+                <div class="admin-card-head">
+                    <h2>Orders</h2>
+                    <button class="btn btn-sm ghost" id="refreshOrdersBtn" type="button">Refresh</button>
+                </div>
+                <div class="table-scroll">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr>
+                        </thead>
+                        <tbody id="ordersBody"><tr><td colspan="7">Loading…</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="admin-card">
+                <h2>Products</h2>
+                <form id="productForm" class="product-form" novalidate>
+                    <input type="hidden" id="prodId">
+                    <div class="form-group">
+                        <label for="prodName">Name</label>
+                        <input type="text" id="prodName" placeholder="Bouquet name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodPrice">Price (Rs.)</label>
+                        <input type="number" id="prodPrice" min="1" placeholder="1500" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodCategory">Category</label>
+                        <select id="prodCategory">
+                            <option value="fuzzy-wire">Fuzzy Wire Bouquets</option>
+                            <option value="flower-pot">Flower Pots</option>
+                            <option value="single-flower">Single Flowers</option>
+                            <option value="fillers">Fillers</option>
+                            <option value="bouquet-making-items">Bouquet Making Items</option>
+                            <option value="hot-wheels">Hot Wheels Bouquets</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodImage">Image file name</label>
+                        <input type="text" id="prodImage" placeholder="product-1.jpg" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodBadge">Badge (optional)</label>
+                        <input type="text" id="prodBadge" placeholder="Bestseller / New">
+                    </div>
+                    <div class="product-form-actions">
+                        <button type="submit" class="btn btn-sm" id="prodSubmitBtn">Add Product</button>
+                        <button type="button" class="btn btn-sm ghost" id="prodCancelBtn" hidden>Cancel Edit</button>
+                    </div>
+                </form>
+                <p id="productMsg" class="admin-msg" role="status" hidden></p>
+                <div class="table-scroll">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>Product</th><th>Category</th><th>Price</th><th>Image</th><th>Badge</th><th></th></tr>
+                        </thead>
+                        <tbody id="productsBody"><tr><td colspan="6">Loading…</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="admin-card">
+                <h2>Customers</h2>
+                <div class="table-scroll">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th></tr>
+                        </thead>
+                        <tbody id="usersBody"><tr><td colspan="5">Loading…</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="adminToast" class="toast" role="status"></div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>

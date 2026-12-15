@@ -9,7 +9,7 @@ const CATEGORIES = [
 ];
 
 /* Sample product data */
-const PRODUCTS = [
+let PRODUCTS = [
     { _id: "p1", name: "Pink Fuzzy Wire Rose Bouquet", price: 1500, category: "fuzzy-wire", image: "product-1.jpg", badge: "Bestseller" },
     { _id: "p2", name: "Purple Fuzzy Wire Tulip Bouquet", price: 1200, category: "fuzzy-wire", image: "product-2.jpg", badge: "New" },
     { _id: "p3", name: "Red Fuzzy Wire Rose Bouquet", price: 1800, category: "fuzzy-wire", image: "product-3.jpg", badge: "Bestseller" },
@@ -152,6 +152,22 @@ function renderProducts(list) {
 }
 
 renderProducts(PRODUCTS);
+
+/* Sync products from the backend so admin edits show on the homepage.
+   Falls back silently to the list above if the server is unreachable. */
+fetch("/api/products")
+    .then(r => r.ok ? r.json() : Promise.reject(new Error("no api")))
+    .then(data => {
+        const list = (data.products || [])
+            .map(p => ({ ...p, _id: p._id || p.id }))
+            .filter(p => p._id && p.name && typeof p.price === "number");
+        if (list.length) {
+            PRODUCTS = list;
+            renderProducts(PRODUCTS);
+            if (typeof renderCart === "function") renderCart();
+        }
+    })
+    .catch(() => {});
 
 document.querySelectorAll("[data-img]").forEach(i => {
     i.src = IMG + i.dataset.img;

@@ -6,7 +6,7 @@
    ============================================================ */
 
 /* Keep in sync with PRODUCTS in js/script.js */
-const PRODUCTS = [
+let PRODUCTS = [
     { _id: "p1", name: "Pink Fuzzy Wire Rose Bouquet", price: 1500, image: "product-1.jpg" },
     { _id: "p2", name: "Purple Fuzzy Wire Tulip Bouquet", price: 1200, image: "product-2.jpg" },
     { _id: "p3", name: "Red Fuzzy Wire Rose Bouquet", price: 1800, image: "product-3.jpg" },
@@ -48,6 +48,22 @@ function saveCart() {
 
 let cart = loadCart();
 let promo = null; // applied promo code
+
+/* Sync products from the backend (admin edits appear here automatically).
+   Falls back silently to the list above if the server is unreachable. */
+fetch("/api/products")
+    .then(r => r.ok ? r.json() : Promise.reject(new Error("no api")))
+    .then(data => {
+        const list = (data.products || [])
+            .map(p => ({ ...p, _id: p._id || p.id }))
+            .filter(p => p._id && p.name && typeof p.price === "number");
+        if (list.length) {
+            PRODUCTS = list;
+            cart = loadCart();
+            renderSummary();
+        }
+    })
+    .catch(() => {});
 
 function subtotal() {
     return cart.reduce((s, i) => {
@@ -258,8 +274,31 @@ function placeOrder(e) {
         total: grandTotal()
     };
 
+    const payload = {
+        customer: { name: order.name, phone: order.phone, email: order.email },
+        city: order.city, address: order.address, landmark: order.landmark,
+        date: order.date, time: order.time, gift: order.gift,
+        payment: order.payment, promo: order.promo, items: order.items
+    };
+
+    const submitBtn = form.querySelector('[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+
+    /* Save the order to the backend first (server recalculates all prices).
+       If the server is unreachable, fall back to the local order + WhatsApp. */
+    fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    }).then(res => res.ok ? res.json() : Promise.reject(new Error("order rejected")))
+      .catch(() => null)
+      .then(saved => {
+          const finalId = saved && saved.order ? saved.order.id : orderId;
+          if (saved && saved.order) order.total = saved.order.total;
+          order.id = finalId;
+
     const message =
-`*New Order ${orderId} — Handmade Bouquet*
+`*New Order ${finalId} — Handmade Bouquet*
 
 ${lines.join("\n")}
 
@@ -291,7 +330,7 @@ Payment: ${order.payment}` +
     // Show confirmation
     $("#checkoutGrid").hidden = true;
     $("#emptyCart").hidden = true;
-    $("#orderIdText").textContent = orderId;
+    $("#orderIdText").textContent = finalId;
     $("#confirmedDetails").textContent =
 `Items: ${order.items.length} bouquet(s)
 Total: ${fmt(order.total)} (${order.payment})
@@ -302,6 +341,7 @@ Phone: ${order.phone}`;
     window.scrollTo({ top: 0, behavior: "smooth" });
 
     window.open(waUrl, "_blank");
+      });
 }
 
 form.addEventListener("submit", placeOrder);

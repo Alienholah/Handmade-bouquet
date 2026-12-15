@@ -221,8 +221,20 @@ function initForgotPassword() {
                 return;
             }
 
-            // Frontend only - backend not connected
-            showAlert(alertBox, 'Backend is not connected yet. Password reset will be available once the server is integrated.', 'info');
+            fetch('/api/auth/forgot-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            }).then(async (res) => {
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    showAlert(alertBox, data.message || 'Could not process your request. Please try again.', 'error');
+                    return;
+                }
+                showAlert(alertBox, data.message || 'If an account exists for this email, we will help you reset your password.', 'success');
+            }).catch(() => {
+                showAlert(alertBox, 'Cannot connect to the server. Please make sure the backend is running, then try again.', 'error');
+            });
         });
     }
 }
@@ -267,8 +279,23 @@ function initLoginForm() {
 
         if (hasError) return;
 
-        // Frontend only - no backend connected
-        showAlert(alertBox, 'Backend is not connected yet. Login will be functional once the Node.js/Express server and MongoDB are integrated.', 'info');
+        fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        }).then(async (res) => {
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                showAlert(alertBox, data.message || 'Login failed. Please try again.', 'error');
+                return;
+            }
+            showAlert(alertBox, 'Welcome back, ' + (data.user.name || '') + '! Redirecting...', 'success');
+            setTimeout(() => {
+                window.location.href = data.user.role === 'admin' ? 'admin.html' : 'index.html';
+            }, 800);
+        }).catch(() => {
+            showAlert(alertBox, 'Cannot connect to the server. Please make sure the backend is running (http://localhost:5000), then try again.', 'error');
+        });
     });
 
     // Clear errors on input
@@ -367,8 +394,21 @@ function initSignupForm() {
 
         if (hasError) return;
 
-        // Frontend only - no backend connected
-        showAlert(alertBox, 'Backend is not connected yet. Account creation will be functional once the Node.js/Express server and MongoDB are integrated.', 'info');
+        fetch('/api/auth/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, phone, password })
+        }).then(async (res) => {
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                showAlert(alertBox, data.message || 'Sign up failed. Please try again.', 'error');
+                return;
+            }
+            showAlert(alertBox, 'Account created. Welcome, ' + (data.user.name || '') + '! Redirecting...', 'success');
+            setTimeout(() => { window.location.href = 'index.html'; }, 800);
+        }).catch(() => {
+            showAlert(alertBox, 'Cannot connect to the server. Please make sure the backend is running (http://localhost:5000), then try again.', 'error');
+        });
     });
 
     // Clear errors on input
